@@ -416,7 +416,7 @@ ImportError: libascend_hal.so: cannot open shared object file
 **原因分析**
 
 - 安装的 CANN 版本与 msKL 版本不兼容。
-- 环境变量 `ASCEND_HOME_PATH` 指向了错误或不存在路径。
+- 环境变量 `ASCEND_HOME_PATH` 指向了错误或不存在的路径。
 
 **解决方案**
 

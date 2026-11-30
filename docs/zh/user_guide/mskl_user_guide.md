@@ -204,7 +204,7 @@ MindStudio Kernel Launcher（算子调用工具，msKL）具有调用msOpGen算�
 
 在进行模板库算子开发时，利用msKL提供的接口在Python脚本中快速实现Kernel下发代码生成、编译及运行Kernel。
 
-在对模板库算子进行性能调优时，通常需要对Kernel的模板参数（比如L0Shape大小）进行多次调整并对比性能结果。为提升调优效率，msKL工具提供了autotune系列接口支持开发者可以高效地针对多个调优点进行代码替换、编译、运行以及性能对比。
+在对模板库算子进行性能调优时，通常需要对Kernel的模板参数（比如L0Shape大小）进行多次调整并对比性能结果。为提升调优效率，msKL工具提供了autotune系列接口支持开发者高效地针对多个调优点进行代码替换、编译、运行以及性能对比。
 
 ### 注意事项
 
@@ -392,7 +392,7 @@ MindStudio Kernel Launcher（算子调用工具，msKL）具有调用msOpGen算�
 
 7. 执行basic_matmul_autotune.py文件运行算子，获得每种参数组合的耗时及最佳调优参数集合。以下仅展示可能的一种命令行输出结果。
 
-    ```python
+    ```output
     # python3 basic_matmul_autotune.py
     No.0: 22.562μs, {'L1TileShape': 'GemmShape<128, 256, 256>', 'L0TileShape': 'GemmShape<128, 256, 64>'}
     No.1: 22.109μs, {'L1TileShape': 'GemmShape<128, 256, 128>', 'L0TileShape': 'GemmShape<128, 256, 64>'}
@@ -442,7 +442,7 @@ MindStudio Kernel Launcher（算子调用工具，msKL）具有调用msOpGen算�
 
 运行Python脚本basic_matmul_executable_autotune.py，获取每种参数组合的耗时及最佳调优参数集合。以下仅展示可能的一种命令行输出结果。
 
-```python
+```output
 # python3 basic_matmul_executable_autotune.py
 No.0: 64.081 us, {'L1TileShape': 'GemmShape<128, 256, 256>', 'L0TileShape': 'GemmShape<128, 256, 64>'}
 No.1: 68.041 us, {'L1TileShape': 'GemmShape<256, 128, 256>', 'L0TileShape': 'GemmShape<256, 128, 64>'}

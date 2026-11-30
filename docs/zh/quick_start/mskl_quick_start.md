@@ -37,7 +37,7 @@
 
 ### 2.2【前提】算子工程准备完成
 
-按照<a href="https://gitcode.com/Ascend/msot/blob/master/docs/zh/quick_start/op_tool_quick_start.md#23开发构建算子工程msopgen" target="_blank">《算子开发工具链快速入门》</a>中2.3节操作，完成算子工程准备。
+按照《[算子开发工具链快速入门](https://gitcode.com/Ascend/msot/blob/master/docs/zh/quick_start/op_tool_quick_start.md#23开发构建算子工程msopgen)》中2.3节操作，完成算子工程准备。
 
 ### 2.3【轻量调用】Python脚本中Kernel轻量化调用（msKL）
 
