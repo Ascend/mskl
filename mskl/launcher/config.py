@@ -280,7 +280,8 @@ class TilingConfig:
             return f'{value}'
         elif isinstance(value, float):
             return f'{value}'
-        return f'{{"{value}"}}'
+        # 字符串统一转义后再拼入 C++ 字符串字面量，防止双引号/反斜杠/换行等突破字面量边界（CWE-94）
+        return f'{{"{_escape_cpp_string(value)}"}}'
 
     @staticmethod
     def _is_valid_key_str(input_str):
@@ -393,6 +394,10 @@ class TilingConfig:
             raise ValueError(
                 f'attr["{k}"] one-dimensional array\'s elements type should be one of {{int, bool, str, float}}'
             )
+        for i in v:
+            # 列表字符串元素与标量路径保持一致：强制字符集白名单校验，防止注入生成 C++（CWE-94）
+            if isinstance(i, str) and i != '' and not self._is_valid_key_str(i):
+                raise ValueError(f'attr["{k}"]\'s str value should be a string composed of [0-9, a-z, A-Z, _]')
         return f"{{{','.join(self._parse_basic_types_to_str(i) for i in v)}}}"
 
     # attr key值必须是str

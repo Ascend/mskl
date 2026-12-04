@@ -245,6 +245,52 @@ class TestTilingConfig(unittest.TestCase):
             (ValueError, OverflowError), TilingConfig, "TestOp", [self.test_input], [self.test_output], attr=attr_dict
         )
 
+    def test_tiling_config_attr_list_str_injection_rejected(self):
+        # 列表字符串元素含注入载荷（突破 C++ 字符串字面量）时必须被拒绝
+        injection_payloads = [
+            'A"}, [](){ system("id"); return std::string(); }(), {"B',
+            'a"; system("id"); "b',
+            'x\\',  # 反斜杠
+            'line1\nline2',  # 换行
+        ]
+        for payload in injection_payloads:
+            attr_dict = {"str_list": ["valid", payload]}
+            self.assertRaises(
+                ValueError, TilingConfig, "TestOp", [self.test_input], [self.test_output], attr=attr_dict
+            )
+
+    def test_tiling_config_attr_str_validation_consistency(self):
+        # 标量与列表两条路径对同一非法字符串应返回一致的拒绝结果
+        invalid_value = 'bad;name'
+        attr_dict_scalar = {"scalar_str": invalid_value}
+        self.assertRaises(
+            ValueError, TilingConfig, "TestOp", [self.test_input], [self.test_output], attr=attr_dict_scalar
+        )
+        attr_dict_list = {"list_str": [invalid_value]}
+        self.assertRaises(
+            ValueError, TilingConfig, "TestOp", [self.test_input], [self.test_output], attr=attr_dict_list
+        )
+
+    def test_tiling_config_attr_list_str_valid(self):
+        # 合法列表字符串属性应正常生成片段，且值已被字符集校验约束（不含引号/括号等）
+        attr_dict = {"str_list": ["abc", "def_1", ""]}
+        config = TilingConfig(op_type="TestOp", inputs=[self.test_input], outputs=[self.test_output], attr=attr_dict)
+        self.assertIn('.AddAttr("str_list", vector<string>{{"abc"},{"def_1"},{""}})', config.attrs)
+        # 生成片段中不得出现注入特征（lambda/语句终止符等）
+        self.assertNotIn('lambda', config.attrs)
+        self.assertNotIn(';', config.attrs)
+
+    def test_tiling_config_attr_str_value_escaped_for_cpp_literal(self):
+        # 纵深防御：即使绕过字符集校验（如仅含空白等白名单外但未拒绝前的中间状态），
+        # _parse_basic_types_to_str 输出也必须经 _escape_cpp_string，字符串无法突破字面量边界
+        escaped = _escape_cpp_string('quote"backslash\\newline\n')
+        self.assertEqual(escaped, 'quote\\"backslash\\\\newline\\n')
+        # 标量字符串属性值走同一转义函数
+        attr_dict = {"scalar_str": "value_with_quote\""}
+        self.assertRaises(
+            ValueError, TilingConfig, "TestOp", [self.test_input], [self.test_output], attr=attr_dict
+        )
+
 
 class TestKernelBinaryInvokeConfig(TestBase):
     def setUp(self):
