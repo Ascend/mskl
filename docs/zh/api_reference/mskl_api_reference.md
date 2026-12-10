@@ -66,7 +66,7 @@ msKL工具提供的接口可以调用msOpGen工程中的tiling函数以及用户
 调用用户的tiling函数。
 
 > [!NOTE]
-> tiling_func不支持调用《[基础数据结构和接口参考](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/maintenref/basicdataapi/docs/zh/api/basic_data_structure_and_interface_list.md)》中的GetCompileInfo接口。
+> tiling_func不支持调用《[基础数据结构和接口参考](https://gitcode.com/cann/metadef/blob/9.3.0/docs/zh/api/header_and_library_files_description.md)》中的GetCompileInfo接口。
 
 **函数原型**
 

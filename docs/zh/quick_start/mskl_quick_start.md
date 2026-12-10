@@ -7,7 +7,7 @@
 使用msKL工具可以利用其提供的接口在Python脚本中快速实现Kernel下发的代码生成、编译及运行。
 本文档基于入门教程中开发的简易加法算子，演示msKL工具的核心功能，帮助初学者直观感受其为算子开发过程带来的高效性与便捷性。
 
-本章节以您已完成《[算子开发工具链快速入门](https://gitcode.com/Ascend/msot/blob/master/docs/zh/quick_start/op_tool_quick_start.md)》的全流程操作为前提；若尚未体验，建议先完成该指南以获得更佳的学习效果。
+本章节以您已完成《[算子开发工具链快速入门](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/zh/quick_start/op_tool_quick_start.md)》的全流程操作为前提；若尚未体验，建议先完成该指南以获得更佳的学习效果。
 
 ## 2. 操作步骤
 
@@ -19,7 +19,7 @@
 #### 2.1.1 安装CANN容器环境
 
 ✅ **请严格按以下指南完成环境安装：**  
-👉 **《[昇腾 AI 算子开发工具链学习环境安装指南](https://gitcode.com/Ascend/msot/blob/master/docs/zh/quick_start/installation_guide.md)》**
+👉 **《[昇腾 AI 算子开发工具链学习环境安装指南](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/zh/quick_start/installation_guide.md)》**
 
 > ⏱️ **外网可达环境下预计耗时：约3分钟**  
 > 安装完成后，您将获得一个预装所有算子工具、示例代码和依赖库的标准化容器环境。
@@ -37,7 +37,7 @@
 
 ### 2.2【前提】算子工程准备完成
 
-按照《[算子开发工具链快速入门](https://gitcode.com/Ascend/msot/blob/master/docs/zh/quick_start/op_tool_quick_start.md#23开发构建算子工程msopgen)》中2.3节操作，完成算子工程准备。
+按照《[算子开发工具链快速入门](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/zh/quick_start/op_tool_quick_start.md#23开发构建算子工程msopgen)》中2.3节操作，完成算子工程准备。
 
 ### 2.3【轻量调用】Python脚本中Kernel轻量化调用（msKL）
 
