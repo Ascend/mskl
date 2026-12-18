@@ -7,7 +7,7 @@
 Using the msKL tool, you can leverage its provided interfaces to quickly implement code generation, compilation, and execution for Kernel launch within a Python script.
 This document demonstrates the core functionality of the msKL tool based on the simple addition operator developed in the introductory tutorial, helping beginners intuitively experience the efficiency and convenience it brings to the operator development process.
 
-This chapter assumes that you have completed the full workflow in the <a href="https://gitcode.com/Ascend/msot/blob/master/docs/en/quick_start/op_tool_quick_start.md" target="_blank">Operator Development Toolchain Quick Start</a>. If you have not yet done so, you are advised to complete the guide first for a better learning experience.
+This chapter assumes that you have completed the full process in the [Operator Development Toolchain Quick Start](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/quick_start/op_tool_quick_start.md). If you have not yet done so, you are advised to complete the guide first for a better learning experience.
 
 ## 2. Procedure
 
@@ -19,14 +19,14 @@ This tutorial **supports only** standardized CANN container environments. It is 
 #### 2.1.1 Installing the CANN Container Environment
 
 ✅ **Strictly follow the guide below to complete environment installation:**
-👉 **<a href="https://gitcode.com/Ascend/msot/blob/master/docs/en/quick_start/installation_guide.md" target="_blank">Ascend AI Operator Development Toolchain Learning Environment Installation Guide</a>**
+👉 **[Ascend AI Operator Development Toolchain Learning Environment Installation Guide](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/quick_start/installation_guide.md)**
 
 > ⏱️ **Estimated time with external network access: approximately 3 minutes**
 > After installation, you will have a standardized container environment preinstalled with all operator tools, sample code, and dependent libraries.
 
 #### 2.1.2 Running the Environment Self-Check Script (Must Pass!)
 
-Before starting the formal tutorial, **copy the entire script below** and paste it into the terminal to run it. Continue only when every output line displays [PASS]:
+Before starting the formal tutorial, **copy the entire script that follows** and paste it into the terminal to run it. Continue only when every output line displays [PASS]:
 
 ```bash
 # 1. Container environment check
@@ -37,21 +37,28 @@ Before starting the formal tutorial, **copy the entire script below** and paste 
 
 ### 2.2 [Prerequisite] Operator Project Preparation Completed
 
-Follow the instructions in Section 2.3 of <a href="https://gitcode.com/Ascend/msot/blob/master/docs/en/quick_start/op_tool_quick_start.md#23-developing-and-building-the-operator-project-msopgen" target="_blank">Operator Development Toolchain Quick Start</a> to prepare the operator project.
+Follow the instructions in Section 2.3 of [Operator Development Toolchain Quick Start](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/quick_start/op_tool_quick_start.md#23-developing-and-building-the-operator-project-msopgen) to prepare the operator project.
 
 ### 2.3 [Lightweight Call] Lightweight Kernel Call in Python Scripts (msKL)
 
 > [!NOTE]
-> **Key Point: Introduction to the mskl Interface Invocation Mechanism**
+>
+> **Key Point: Introduction to the msKL Interface Invocation Mechanism**
 >
 > 1. The `mskl.tiling_func` interface
-> Through this interface, you can specify the Tiling dynamic library (.so file) and operator type (`op_type`) to precisely invoke the target Tiling function. By passing parameters such as `inputs_shape` and `attr`, you can also flexibly construct a `TilingContext` and invoke Tiling without relying on the ACLNN framework.
-> The execution result of the Tiling function includes `blockdim` (number of kernel launches), `workspace` (workspace memory), and serialized `tiling_data` structure data. You can use these results to verify the Tiling logic and as necessary input for subsequent Kernel calls.
+>
+>       Through this interface, you can specify the Tiling dynamic library (.so file) and operator type (`op_type`) to precisely invoke the target Tiling function. By passing parameters such as `inputs_shape` and `attr`, you can also flexibly construct a `TilingContext` and invoke Tiling without relying on the ACLNN framework.
+>
+>       The execution result of the Tiling function includes `blockdim` (number of kernel launches), `workspace` (workspace memory), and serialized `tiling_data` structure data. You can use these results to verify the Tiling logic and as necessary input for subsequent Kernel calls.
+>
 > 2. The `mskl.get_kernel_from_binary` interface
-> Through this interface, you can specify the Kernel binary file of the operator (.o file) and function signature parameters to quickly load and invoke the Kernel.
+>
+>       Through this interface, you can specify the Kernel binary file of the operator (.o file) and function signature parameters to quickly load and invoke the Kernel.
 > You can directly pass the input/output tensors required by the Kernel as `numpy.array`. After execution, you can immediately read the output tensor contents for precision comparison or functional verification.
+>
 > 3. Seamless integration with other operator toolchains
-> You only need to launch the mskl Python script directly with a tool command, for example: `mskl python3 mskl_demo.py`.
+>
+>       You only need to launch the msKL Python script directly with a tool command, for example: `mskl python3 mskl_demo.py`.
 
 #### 2.3.1 Developing the Python Script
 
@@ -117,6 +124,7 @@ if __name__ == "__main__":
 #### 2.3.2 Adapting the Script
 
 > [!NOTE]
+> 
 > The following commands depend on the `$ASCEND_HOME_PATH` environment variable, which points to the CANN installation path and is usually configured by running `source set_env.sh` after CANN is installed. If it is not set, run `source ${CANN installation path}/set_env.sh` first.
 
 Run the following command, and fill the absolute path of the found .o file into the `KERNEL_BINARY_PATH` variable in `mskl_demo.py`:
@@ -134,6 +142,7 @@ find $ASCEND_HOME_PATH -path */customize/* -name liboptiling.so
 #### 2.3.3 Executing the Script and Calling the Operator
 
 > [!CAUTION]
+>
 > Call the operator only after it has been successfully deployed to CANN. Otherwise, an error will be reported.
 
 ```shell
@@ -142,7 +151,7 @@ python3 mskl_demo.py
 
 If execution is successful, the output is as follows:
 
-```text
+```output
 root@ubuntu122:~/ot_demo/workspace/src/AddCustom# python3 mskl_demo.py
 [INFO ] Load tiling library /usr/local/Ascend/cann-8.5.0/opp/vendors/customize/op_impl/ai_core/tbe/op_tiling/lib/linux/aarch64/libcust_opmaster_rt2.0.so
 [INFO ] Set kernel_type as vec, you can change this value by input [kernel_type] in [mskl.get_kernel_from_binary] manually.

@@ -1,6 +1,6 @@
 # LICENSE Statement
 
-## Product Code License
+## Code License
 
 Adopts the Mulan Permissive Software License, Version 2. For details, see the [LICENSE](../../../LICENSE).
 

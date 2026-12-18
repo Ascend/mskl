@@ -66,7 +66,7 @@ The APIs provided by the msKL tool can call the tiling function in the msOpGen p
 Calls the user's tiling function.
 
 > [!NOTE]
-> `tiling_func` does not support calling the `GetCompileInfo` interface in [Basic Data Structure and Interface Reference](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/maintenref/basicdataapi/docs/en/api/basic_data_structure_and_interface_list.md).
+> `tiling_func` does not support calling the `GetCompileInfo` interface in [Basic Data Structure and Interface Reference](https://gitcode.com/cann/metadef/blob/9.3.0/docs/en/api/header_and_library_files_description.md).
 
 **Prototype**
 
@@ -151,7 +151,7 @@ def tiling_func(op_type: str, inputs: list = None, outputs: list = None, lib_pat
 <p id="p2593344172319"><a name="p2593344172319"></a><a name="p2593344172319"></a>Example:</p>
 <pre class="screen" id="screen4593204420235"><a name="screen4593204420235"></a><a name="screen4593204420235"></a>[{"shape": [8, 2048], "dtype": "float16", "format": "ND"},
  {"shape": [8, 2048], "dtype": "float16", "format": "ND"}]</pre>
-<div class="note" id="note103734543279"><a name="note103734543279"></a><a name="note103734543279"></a><span class="notetitle"> NOTE: </span><div class="notebody"><p id="p4177193217280"><a name="p4177193217280"></a><a name="p4177193217280"></a>This input parameter has a constraint relationship with inputs:</p>
+<div class="note" id="note103734543279"><a name="note103734543279"></a><a name="note103734543279"></a><span class="notetitle"> NOTE: </span><div class="notebody"><p id="p4177193217280"><a name="p4177193217280"></a><a name="p4177193217280"></a>This input parameter has a constraint relationship with outputs:</p>
 <a name="ul71771332122810"></a><a name="ul71771332122810"></a><ul id="ul71771332122810"><li>When outputs is a tensor, outputs_info must be a dict.</li><li>When outputs is list[tensor], outputs_info must be list[dict].</li><li>When outputs is None, each element of outputs_info must contain at least [shape, dtype].</li></ul>
 </div></div>
 </td>
@@ -355,7 +355,7 @@ def get_kernel_from_binary(kernel_binary_file: str = None, kernel_type: str = No
 
 An executable Kernel object.
 
-**Table 1** Kernel input argument introduction
+**Table 2** Kernel input argument introduction
 
 <a name="table8662130195715"></a>
 <table><thead align="left"><tr id="row8662163015575"><th class="cellrowborder" valign="top" width="33.33333333333333%" id="mcps1.2.4.1.1"><p id="p6204175135717"><a name="p6204175135717"></a><a name="p6204175135717"></a>Parameter Name</p>
@@ -379,9 +379,9 @@ An executable Kernel object.
 </td>
 <td class="cellrowborder" valign="top" width="33.33333333333333%" headers="mcps1.2.4.1.2 "><p id="p1166219306572"><a name="p1166219306572"></a><a name="p1166219306572"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="33.33333333333333%" headers="mcps1.2.4.1.3 "><p id="p188921897918"><a name="p188921897918"></a><a name="p188921897918"></a>In camodel simulation scenarios, a longer timeout period needs to be set by default. Setting it to -1 means no limit.</p>
+<td class="cellrowborder" valign="top" width="33.33333333333333%" headers="mcps1.2.4.1.3 "><p id="p188921897918"><a name="p188921897918"></a><a name="p188921897918"></a>In CAModel simulation scenarios, a longer timeout period needs to be set by default. Setting it to -1 means no limit.</p>
 <p id="p20887821121219"><a name="p20887821121219"></a><a name="p20887821121219"></a>Data Type: int.</p>
-<p id="p9662123095717"><a name="p9662123095717"></a><a name="p9662123095717"></a>Unit: ms, default value is 300000.</p>
+<p id="p9662123095717"><a name="p9662123095717"></a><a name="p9662123095717"></a>Unit: ms. The default value is 300000.</p>
 </td>
 </tr>
 <tr id="row1770213117585"><td class="cellrowborder" valign="top" width="33.33333333333333%" headers="mcps1.2.4.1.1 "><p id="p11702181115584"><a name="p11702181115584"></a><a name="p11702181115584"></a>repeat</p>
@@ -530,7 +530,7 @@ Generates the Kernel code delivery based on the input template library Kernel in
 
 **Prototype**
 
-```py
+```python
 def code_gen(self, gen_file)
 ```
 
@@ -567,7 +567,7 @@ The File Path of the generated code.
 
 **Sample**
 
-```py
+```python
 config = mskl.KernelInvokeConfig(kernel_file, kernel_name)
 mskl.Launcher(config).code_gen(gen_file)
 ```
@@ -600,7 +600,7 @@ Compiles the Kernel code delivery and returns an executable Kernel object.
 
 **Prototype**
 
-```py
+```python
 def compile(build_script: str,
             launch_src_file: str,
             output_bin_path: str = "_gen_module.so",
@@ -671,12 +671,12 @@ A runnable Kernel object, type: `CompiledKernel`, supports invoking the kernel a
 
 **Sample**
 
-```py
+```python
 kernel = compile(build_script, gen_file)
 kernel[blockdim](arg1, arg2, ..., device_id=0)
 ```
 
-**Table 1** Optional input arguments of CompiledKernel
+**Table 3** Optional input arguments of CompiledKernel
 
 <a name="table8662130195715"></a>
 <table><thead align="left"><tr id="row8662163015575"><th class="cellrowborder" valign="top" width="33.33333333333333%" id="mcps1.2.4.1.1"><p id="p6204175135717"><a name="p6204175135717"></a><a name="p6204175135717"></a>Parameter Name</p>
@@ -700,7 +700,7 @@ kernel[blockdim](arg1, arg2, ..., device_id=0)
 </td>
 <td class="cellrowborder" valign="top" width="33.33333333333333%" headers="mcps1.2.4.1.2 "><p id="p1166219306572"><a name="p1166219306572"></a><a name="p1166219306572"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="33.33333333333333%" headers="mcps1.2.4.1.3 "><p id="p188921897918"><a name="p188921897918"></a><a name="p188921897918"></a>A longer timeout period needs to be set by default in camodel simulation scenarios. Setting it to -1 means no limit.</p>
+<td class="cellrowborder" valign="top" width="33.33333333333333%" headers="mcps1.2.4.1.3 "><p id="p188921897918"><a name="p188921897918"></a><a name="p188921897918"></a>A longer timeout period needs to be set by default in CAModel simulation scenarios. Setting it to -1 means no limit.</p>
 <p id="p20887821121219"><a name="p20887821121219"></a><a name="p20887821121219"></a>Data Type: int.</p>
 <p id="p9662123095717"><a name="p9662123095717"></a><a name="p9662123095717"></a>Unit: ms. The default value is 300000.</p>
 </td>
@@ -807,7 +807,7 @@ Compiles code and returns an executable object.
 
 **Prototype**
 
-```py
+```python
 def compile_executable(build_script: str,
                        src_file: str,
                        output_bin_path: str = "_gen_executable",

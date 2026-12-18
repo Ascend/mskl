@@ -2,7 +2,7 @@
 
 ## Introduction
 
-MindStudio Kernel Performance Prediction (kernel invocation tool, msKL) provides the capabilities to invoke msOpGen operator projects and perform auto-tuning based on the Ascend C Template Library. The detailed descriptions are as follows:
+MindStudio Kernel Launcher (kernel invocation tool, msKL) provides the capabilities to invoke msOpGen operator projects and perform auto-tuning based on the Ascend C Template Library. The detailed descriptions are as follows:
 
 - [Feature Introduction of Invoking msOpGen Operator Projects](#feature-introduction-of-invoking-msopgen-operator-projects): The `tiling_func` and `get_kernel_from_binary` interfaces provided by the msKL tool can directly invoke msOpGen operator projects.
 - [Feature Introduction of Auto-tuning](#auto-tuning-feature-introduction): msKL provides the capabilities to generate, compile, and run template library kernel launch code, as well as the ability to replace code within a kernel and perform auto-tuning.
@@ -11,9 +11,9 @@ MindStudio Kernel Performance Prediction (kernel invocation tool, msKL) provides
 
 **Environment Preparation**
 
-Before developing operators, you need to install the driver firmware, CANN Toolkit software package, and the ops operator package. Refer to the *[CANN Software Installation Guide](https://www.hiascend.com/cann/download)*. This section does not provide installation examples. After configuring the relevant environment variables, you can directly use the lightweight kernel invocation function.
+Before developing operators, you need to install the driver firmware, CANN Toolkit software package, and the ops operator package. Refer to the *[CANN Software Installation Guide](https://www.hiascend.com/en/cann/download)*. This section does not provide installation examples. After configuring the relevant environment variables, you can directly use the lightweight kernel invocation function.
 
-- To use the [auto-tuning](#auto-tuning-feature-introduction) function, you need to download the Ascend C Template Library from the [sample](https://gitcode.com/cann/catlass).
+- To use the [auto-tuning](#auto-tuning-feature-introduction) function, you need to download the Ascend C Template Library from the [catlass repository](https://gitcode.com/cann/catlass).
 - For secondary development, ensure that the input data is trusted and secure.
 
 **Constraints**
@@ -25,7 +25,7 @@ Before developing operators, you need to install the driver firmware, CANN Toolk
 - When downloading the code sample, execute the following command to specify the branch version.
 
     ```shell
-    git clone https://gitee.com/ascend/samples.git -b v1.9-8.3.RC1
+    git clone https://gitcode.com/cann/cann-learning-hub.git -b 8.5.0
     ```
 
 ## Feature Introduction of Invoking msOpGen Operator Projects
@@ -57,12 +57,12 @@ Some current operator open-source repositories use the project template provided
 
 ### Usage Example
 
-This chapter uses the MatmulLeakyRelu operator project as an example to introduce how to use the `tiling_func` and `get_kernel_from_binary` interfaces provided by the msKL tool to call the tiling function in the msOpGen project and the user-defined Kernel function. Operations for other types of operators can refer to this workflow.
+This chapter uses the MatmulSinh operator project as an example to introduce how to use the `tiling_func` and `get_kernel_from_binary` interfaces provided by the msKL tool to call the tiling function in the msOpGen project and the user-defined Kernel function. Operations for other types of operators can follow this workflow.
 
 **Environment Preparation**<a id="environment-preparation"></a>
 
 - Refer to [Preparation Before Use](#preparation-before-use) to configure the relevant environment variables.
-- Click the [sample](https://gitee.com/ascend/samples/tree/master/operator/ascendc/0_introduction/12_matmulleakyrelu_frameworklaunch) to obtain the sample project in preparation for operator detection.
+- Click the [05.05_answer sample project](https://gitcode.com/cann/cann-learning-hub/tree/master/tutorials/ascendc_operator_development/05_fused_operator_development/answer/05.05_answer) to obtain the sample project in preparation for operator detection.
 
     > [!NOTE] Note
     >
@@ -70,52 +70,67 @@ This chapter uses the MatmulLeakyRelu operator project as an example to introduc
     >- When downloading the code sample, you need to run the following command to specify the branch version.
     >
     >   ```shell
-    >   git clone https://gitee.com/ascend/samples.git -b v1.9-8.3.RC1
+    >   git clone https://gitcode.com/cann/cann-learning-hub.git -b 8.5.0
     >   ```
 
 **Specific Operations**
 
-1. Refer to the sample project in [Environment Preparation](#environment-preparation), run the `install.sh` script in the `${git_clone_path}/operator/ascendc/0_introduction/12_matmulleakyrelu_frameworklaunch` directory to generate a custom operator project, and implement the operator on the Host side and Kernel side.
+1. Refer to the sample project in [Environment Preparation](#environment-preparation), switch to the MatmulSinh fusion operator project directory, ensure that `ASCEND_CANN_PACKAGE_PATH` in `CMakePresets.json` is correctly set to your CANN installation path, and compile the operator project.
 
     ```shell
-    bash install.sh -v Ascendxxxyy    # Replace xxxyy with the actual chip model
+    cd ${git_clone_path}/tutorials/ascendc_operator_development/05_fused_operator_development/answer/05.05_answer/
+    bash build.sh
     ```
 
-2. Switch to the custom operator project directory.
+2. Confirm the location of the build artifacts.
 
-    ```shell
-    cd CustomOp
-    ```
+    After the build succeeds, locate the following two build artifacts:
 
-3. Edit the operator launch script `matmulleakyrelu.py`.
+    - **Kernel .o file** (used by `get_kernel_from_binary`):
+
+      ```shell
+      find build_out -name "*.o" | grep -i matmul_sinh
+      ```
+
+      The expected path is similar to `build_out/op_kernel/ascendc_kernels/binary/ascend910b/matmul_sinh/MatmulSinh_xxxx.o`.
+
+    - **Tiling .so file** (used by the `lib_path` parameter of `tiling_func`):
+
+      ```shell
+      find build_out -name "libcust_opmaster_rt2.0.so"
+      ```
+
+      The expected path is `build_out/op_host/libcust_opmaster_rt2.0.so`.
+
+3. Edit the operator launch script `matmul_sinh_mskl.py`.
 
     ```python
     import numpy as np
     import mskl
     # The input parameters of this function must be consistent with those of the Kernel function
     def run_kernel(input_a, input_b, input_bias, output, workspace, tiling_data):
-        kernel_binary_file = "MatmulLeakyreluCustom.o"    # The names of .o files may vary slightly across different hardware and operating systems. For specific paths, refer to the -reloc parameter in the "Parameter Description" table in the "Viewing the Operator Simulation Graph" chapter of the msopgen_usr_guide
+        kernel_binary_file = "MatmulSinh.o"    # The names of .o files may vary slightly across different hardware and operating systems. For specific paths, refer to the -reloc parameter in the "Parameters" table in the "Viewing the Operator Simulation Graph" chapter of the msopgen_usr_guide
         kernel = mskl.get_kernel_from_binary(kernel_binary_file, 'mix')
         return kernel(input_a, input_b, input_bias, output, workspace, tiling_data)
 
     if __name__ == "__main__":
         # Input/output tensor
         M = 1024
-        N = 640
-        K = 256
-        input_a = np.random.randint(1, 10, [M, K]).astype(np.float16)
-        input_b = np.random.randint(1, 10, [K, N]).astype(np.float16)
+        N = 2048
+        K = 512
+        input_a = np.random.randint(1, 10, [M, K]).astype(np.float32)
+        input_b = np.random.randint(1, 10, [K, N]).astype(np.float32)
         input_bias = np.random.randint(1, 10, [N]).astype(np.float32)
         output = np.zeros([M, N]).astype(np.float32)
         # Shape info
-        inputs_info = [{"shape": [M, K], "dtype": "float16", "format": "ND"},
-                       {"shape": [K, N], "dtype": "float16", "format": "ND"},
+        inputs_info = [{"shape": [M, K], "dtype": "float32", "format": "ND"},
+                       {"shape": [K, N], "dtype": "float32", "format": "ND"},
                        {"shape": [N], "dtype": "float32", "format": "ND"}]
         outputs_info = [{"shape": [M, N], "dtype": "float32", "format": "ND"}]
         attr = {}
         # Call the tiling function
         tiling_output = mskl.tiling_func(
-            op_type="MatmulLeakyreluCustom",
+            op_type="MatmulSinh",
             inputs_info=inputs_info, outputs_info=outputs_info, # Optional
             inputs=[input_a, input_b, input_bias], outputs=[output],
             attr=attr, # Optional
@@ -130,10 +145,9 @@ This chapter uses the MatmulLeakyRelu operator project as an example to introduc
         run_kernel(input_a, input_b, input_bias, output, workspace, tiling_data)
 
         # Verify the output
-        alpha = 0.001
-        golden = (np.matmul(input_a.astype(np.float32), input_b.astype(np.float32)) + input_bias).astype(np.float32)
-        golden = np.where(golden >= 0, golden, golden * alpha)
-        is_equal = np.array_equal(output, golden)
+        matmul_result = np.matmul(input_a, input_b) + input_bias
+        golden = np.sinh(matmul_result)
+        is_equal = np.allclose(output, golden, atol=1e-3)
         result = "success" if is_equal else "failed"
         print("compare {}.".format(result))
     ```
@@ -141,7 +155,7 @@ This chapter uses the MatmulLeakyRelu operator project as an example to introduc
 4. Run the script.
 
     ```shell
-    python3 matmulleakyrelu.py
+    python3 matmul_sinh_mskl.py
     ```
 
 > [!NOTE] Note
@@ -149,38 +163,38 @@ This chapter uses the MatmulLeakyRelu operator project as an example to introduc
 > If the script fails and displays the following error:
 >
 > ```text
-> Exception: Check kernel_binary_file /XXX/samples/operator/ascendc/0_introduction/12_matmulleakyrelu_frameworklaunch/CustomOp/MatmulLeakyreluCustom.o permission failed.
+> Exception: Check kernel_binary_file /XXX/cann-learning-hub/tutorials/ascendc_operator_development/05_fused_operator_development/answer/05.05_answer/MatmulSinh.o permission failed.
 > ```
 >
-> This indicates that the `MatmulLeakyreluCustom.o` file was not generated automatically in the `CustomOp` directory. You need to locate the compilation result manually. Run the following command to locate the `.o` file:
+> This indicates that the `MatmulSinh.o` file was not generated automatically in the project directory. You need to locate the build result manually. Run the following command to locate the `.o` file:
 >
 > ```shell
-> find . -name "*MatmulLeakyreluCustom*"
+> find . -name "*MatmulSinh*"
 > ```
 >
 > The output is similar to the following:
 >
-> ```text
-> ./build_out/op_kernel/ascendc_kernels/binary/ascend910b/matmul_leakyrelu_custom/MatmulLeakyreluCustom_97ef75830e63ebe749e7c029d8d403c5.o
+> ```output
+> ./build_out/op_kernel/ascendc_kernels/binary/ascend910b/matmul_sinh/MatmulSinh_02253ef43494f144146a94a0b934d1e3.o
 > ```
 >
-> Then manually copy the `.o` file to the `CustomOp` directory by running the following command. Replace the path with the actual path:
+> Then manually copy the `.o` file to the project directory by running the following command. Use the actual path:
 >
 > ```shell
-> cp ./build_out/op_kernel/ascendc_kernels/binary/ascend910b/matmul_leakyrelu_custom/MatmulLeakyreluCustom_97ef75830e63ebe749e7c029d8d403c5.o ./MatmulLeakyreluCustom.o
+> cp ./build_out/op_kernel/ascendc_kernels/binary/ascend910b/matmul_sinh/MatmulSinh_02253ef43494f144146a94a0b934d1e3.o ./MatmulSinh.o
 > ```
 >
-> After copying the file, run the `matmulleakyrelu.py` script again to execute the operator:
+> After copying the file, run the `matmul_sinh_mskl.py` script again to execute the operator:
 >
 > ```shell
-> python3 matmulleakyrelu.py
+> python3 matmul_sinh_mskl.py
 > ```
 
 ### Output Description
 
 The following output indicates that the operator runs successfully:
 
-```text
+```output
     compare success.
 ```
 
@@ -190,7 +204,7 @@ The following output indicates that the operator runs successfully:
 
 When developing template library operators, use the interfaces provided by msKL to quickly implement Kernel launch code generation, compilation, and Kernel execution in Python scripts.
 
-When performing performance tuning on template library operators, it is often necessary to adjust the template parameters of the Kernel (such as `L0shape` size) multiple times and compare performance results. To improve tuning efficiency, the msKL tool provides a series of autotune interfaces, enabling developers to efficiently perform code replacement, compilation, execution, and performance comparison for multiple tuning points.
+When performing performance tuning on template library operators, it is often necessary to adjust the template parameters of the Kernel (such as the `L0Shape` size) multiple times and compare performance results. To improve tuning efficiency, the msKL tool provides a series of autotune interfaces, enabling developers to efficiently perform code replacement, compilation, execution, and performance comparison for multiple tuning points.
 
 ### Precautions
 
@@ -206,7 +220,7 @@ When performing performance tuning on template library operators, it is often ne
 
 **Auto-tuning Workflow**
 
-The auto-tuning workflow includes two types: Kernel-level autotuning and Application-level autotuning. For the detailed workflow, see [Figure 1](#fig985071581517). For detailed operations, refer to [Kernel-level Autotuning Example](#section778122211315) and [Application-level Autotuning Example](#section14971258122).
+The auto-tuning workflow includes two types: Kernel-level auto-tuning and Application-level auto-tuning. For the detailed workflow, see [Figure 1](#fig985071581517). For detailed operations, refer to [Kernel-level Auto-tuning Example](#section778122211315) and [Application-level Auto-tuning Example](#section14971258122).
 
 **Figure 1** Auto-tuning workflow diagram<a id="fig985071581517"></a>
 ![](../figures/auto-tuning-workflow.png "Auto-tuning workflow diagram")
@@ -255,7 +269,7 @@ This chapter uses the [examples/00_basic_matmul](https://gitcode.com/cann/catlas
     import mskl
 
     def get_kernel():
-        kernel_file = ".basic_matmul.cpp"
+        kernel_file = "./basic_matmul.cpp"
         kernel_name = "BasicMatmul"
         build_script = "./jit_build.sh" # Kernel compile script
         config = mskl.KernelInvokeConfig(kernel_file, kernel_name)
@@ -378,7 +392,7 @@ This chapter uses the [examples/00_basic_matmul](https://gitcode.com/cann/catlas
 
 7. Execute the `basic_matmul_autotune.py` file to run the operator, obtaining the execution time for each parameter combination and the optimal tuning parameter set. The following shows only one possible CLI output result.
 
-    ```python
+    ```output
     # python3 basic_matmul_autotune.py
     No.0: 22.562μs, {'L1TileShape': 'GemmShape<128, 256, 256>', 'L0TileShape': 'GemmShape<128, 256, 64>'}
     No.1: 22.109μs, {'L1TileShape': 'GemmShape<128, 256, 128>', 'L0TileShape': 'GemmShape<128, 256, 64>'}
@@ -428,7 +442,7 @@ This chapter uses [examples/00_basic_matmul](https://gitcode.com/cann/catlass/bl
 
 Run the Python script `basic_matmul_executable_autotune.py` to obtain the execution time for each parameter combination and the optimal tuning parameter set. The following shows only one possible CLI output result.
 
-```python
+```output
 # python3 basic_matmul_executable_autotune.py
 No.0: 64.081 us, {'L1TileShape': 'GemmShape<128, 256, 256>', 'L0TileShape': 'GemmShape<128, 256, 64>'}
 No.1: 68.041 us, {'L1TileShape': 'GemmShape<256, 128, 256>', 'L0TileShape': 'GemmShape<256, 128, 64>'}

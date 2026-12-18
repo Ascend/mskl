@@ -67,7 +67,7 @@ The device is on an intranet, or the firewall blocks access to external networks
 
 ## 2. Environment Issues
 
-### 2.1 ModuleNotFoundError When Importing mskl
+### 2.1 ModuleNotFoundError When Importing `mskl`
 
 **Symptom**
 
@@ -158,7 +158,7 @@ The default permissions of files created by the current user are too permissive 
 
 First use the `umask -S` command to query the permission configuration, and then use the `umask 0022` command to adjust it.
 
-```sh
+```shell
 $ umask -S
 $ umask 0022
 u=rwx,g=rx,o=rx
@@ -365,7 +365,7 @@ $ python3 build.py
     python3 --version
     ```
 
-2. Complete the full environment configuration by following the [Operator Tool Development Environment Installation Guide](https://gitcode.com/Ascend/msot/blob/master/docs/en/common/dev_env_setup.md).
+2. Complete the full environment configuration by following the [Operator Tool Development Environment Installation Guide](https://gitcode.com/Ascend/msot/blob/26.3.0/docs/en/common/dev_env_setup.md).
 
 3. Confirm that the CANN environment variables are correctly set:
 
