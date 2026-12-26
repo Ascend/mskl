@@ -18,6 +18,7 @@
 
 <span style="font-size:14px;">
 
+🔹 **[2026.12.19]**：MindStudio Kernel Launcher 26.3.0 版本发布，补齐 numpy 运行时依赖、建立 80% UT 行覆盖率门禁并修复 launcher 代码生成注入漏洞，详情请参见《[版本说明](https://gitcode.com/Ascend/mskl/releases/tag/tag_MindStudio_26.3.0.B090_001)》。  
 🔹 **[2025.12.31]**：MindStudio Kernel Launcher 项目全面开源
 
 </span>
