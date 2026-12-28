@@ -18,6 +18,7 @@ English | [简体中文](README.md)
 
 <span style="font-size:14px;">
 
+🔹 **[Dec 19, 2026]**: MindStudio Kernel Launcher 26.3.0 is released with the numpy runtime dependency added, an 80% UT line coverage gate, and a fix for the launcher code generation injection vulnerability. For details, see [Release Notes](https://gitcode.com/Ascend/mskl/releases/tag_MindStudio_26.3.0.B090_001).  
 🔹 **[Dec 31, 2025]**: The MindStudio Kernel Launcher project is now fully open source
 
 </span>
